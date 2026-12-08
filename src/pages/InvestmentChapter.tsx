@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Icon } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
+import RiskProfileQuiz from "@/components/RiskProfileQuiz";
 import {
   INVESTMENT_CHAPTERS,
   type RelatedMaterial,
@@ -119,6 +120,15 @@ export default function InvestmentChapter() {
                 {activeSubchapter.blocks.map((block, index) =>
                   block.type === "text" ? (
                     <RichText key={`text-${index}`} text={block.content} />
+                  ) : block.type === "risk-profile" ? (
+                    <RiskProfileQuiz
+                      key="risk-profile"
+                      onContinue={() => {
+                        if (activeIndex < chapter.subchapters.length - 1) {
+                          selectSubchapter(activeIndex + 1);
+                        }
+                      }}
+                    />
                   ) : (
                     <figure className="material-inline-figure" key={block.src}>
                       <img

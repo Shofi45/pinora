@@ -23,6 +23,9 @@ export type MaterialBlock =
       src: string;
       alt: string;
       caption: string;
+    }
+  | {
+      type: "risk-profile";
     };
 
 export type MaterialSubchapter = {
@@ -56,8 +59,16 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
     slug: "investasi",
     title: "BAB 1: Investasi",
     summary:
-      "Kenali pengertian, tujuan, jenis aset, risiko, dan jangka waktu investasi.",
+      "Mulai dengan simulasi profil risiko, lalu kenali tujuan, jenis aset, risiko, dan jangka waktu investasi.",
     subchapters: [
+      {
+        title: "Simulasi Profil Risiko",
+        blocks: [
+          {
+            type: "risk-profile",
+          },
+        ],
+      },
       {
         title: "1 Menit Kenal Investasi",
         blocks: [

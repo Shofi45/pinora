@@ -6245,6 +6245,193 @@
   font-size: clamp(28px, 3vw, 36px);
   line-height: 1.2;
 }
+.risk-profile-progress {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.risk-profile-progress i {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  transition: width 0.3s ease;
+}
+.risk-profile-question {
+  padding: 18px;
+  border: 1px solid #dde8f1;
+  border-radius: 18px;
+  background: #fbfdff;
+}
+.risk-profile-question legend {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.risk-profile-question legend span {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: white;
+  background: var(--blue);
+  font-size: 12px;
+}
+.risk-profile-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.risk-profile-options label {
+  position: relative;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid #dde8f1;
+  border-radius: 12px;
+  background: white;
+  color: #536a7e;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.risk-profile-options label:hover,
+.risk-profile-options label.selected {
+  border-color: var(--blue);
+  background: #edf5ff;
+  color: var(--navy);
+}
+.risk-profile-options input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  accent-color: var(--blue);
+}
+.risk-profile-options b {
+  position: absolute;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #eef3f7;
+  color: var(--blue);
+  font-size: 11px;
+}
+.risk-profile-submit,
+.risk-profile-result-actions button {
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: white;
+  font-weight: 800;
+}
+.risk-profile-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.risk-profile-result {
+  display: grid;
+  gap: 14px;
+}
+.risk-profile-result-card {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 24px;
+  border: 1px solid;
+  border-radius: 18px;
+  text-align: center;
+}
+.risk-profile-result-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.risk-profile-result-card strong {
+  color: var(--navy);
+  font-size: 48px;
+  line-height: 1;
+}
+.risk-profile-result-card p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.risk-profile-result-card p b {
+  color: var(--navy);
+}
+.risk-profile-result h3 {
+  margin: 8px 0 0;
+  color: var(--navy);
+  font-size: 24px;
+}
+.risk-profile-result > p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.risk-profile-products {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid #dde8f1;
+  border-radius: 14px;
+  background: #f8fbfe;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.risk-profile-products b {
+  color: var(--navy);
+}
+.risk-profile-result-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.risk-profile-result-actions button:first-child {
+  border: 1px solid #dce6ee;
+  background: white;
+  color: var(--navy);
+}
+@media (max-width: 600px) {
+  .risk-profile-question {
+    padding: 14px;
+  }
+  .risk-profile-options {
+    grid-template-columns: 1fr;
+  }
+  .risk-profile-options label {
+    min-height: 54px;
+  }
+  .risk-profile-submit,
+  .risk-profile-result-actions {
+    width: 100%;
+  }
+  .risk-profile-result-actions {
+    flex-direction: column;
+  }
+  .risk-profile-result-actions button {
+    width: 100%;
+  }
+}
 .lesson-reader-content .rich-text p,
 .lesson-reader-content .rich-text li {
   color: #536a7e;
