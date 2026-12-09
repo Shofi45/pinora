@@ -304,7 +304,7 @@
 
 .hero {
   min-height: calc(100vh - 86px);
-  padding: 74px 0 95px;
+  padding: 74px 0 40px;
   position: relative;
   background:
     radial-gradient(circle at 8% 18%, rgba(22, 119, 210, 0.1), transparent 28%),
@@ -738,6 +738,9 @@
   overflow: hidden;
   background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
 }
+.home-documentation-section.section {
+  padding-top: 40px;
+}
 .home-documentation-heading {
   margin-bottom: 28px;
 }
@@ -847,10 +850,34 @@
   }
 }
 @media (max-width: 700px) {
+  .home-documentation-section.section {
+    padding-top: 28px;
+  }
+  .home-documentation-title {
+    font-size: 21px;
+    line-height: 1.3;
+  }
   .home-documentation-card {
-    flex-basis: 270px;
-    width: 270px;
-    height: 210px;
+    flex-basis: clamp(185px, 58vw, 215px);
+    width: clamp(185px, 58vw, 215px);
+    height: 155px;
+  }
+  .home-documentation-group {
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .home-documentation-card-caption {
+    inset: auto 12px 12px;
+    gap: 4px;
+  }
+  .home-documentation-card-caption small {
+    font-size: 8px;
+  }
+  .home-documentation-card-caption b {
+    font-size: 13px;
+  }
+  .home-documentation-card-caption > span {
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
