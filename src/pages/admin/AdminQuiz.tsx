@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
+import { RiskProfileQuizManager } from "@/components/admin/RiskProfileQuizManager";
 import { useLessonQuiz } from "@/hooks/useLessonQuiz";
 import { useLessons } from "@/hooks/useLessons";
 import { supabase } from "@/lib/supabase";
@@ -11,14 +12,20 @@ const blank = (lessonId: string, order: number): Draft => ({ id: null, lesson_id
 export default function AdminQuiz() {
   const { lessons } = useLessons();
   const [lessonId, setLessonId] = useState("");
-  const { quiz, loading, reload } = useLessonQuiz(lessonId, true);
+  const { quiz, loading, error, reload } = useLessonQuiz(lessonId, true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const lesson = useMemo(() => lessons.find((item) => item.id === lessonId), [lessonId, lessons]);
 
   useEffect(() => {
-    if (!lessonId && lessons[0]) setLessonId(lessons[0].id);
+    if (!lessons.length) {
+      setLessonId("");
+      return;
+    }
+    if (!lessons.some((item) => item.id === lessonId)) {
+      setLessonId(lessons[0].id);
+    }
   }, [lessonId, lessons]);
 
   const save = async (event: FormEvent) => {
@@ -61,6 +68,8 @@ export default function AdminQuiz() {
     <div className="admin-toolbar"><div><h3>Kelola kuis</h3><p className="admin-muted">Buat kuis singkat di akhir setiap materi.</p></div><Button disabled={!lessonId} onClick={() => setDraft(blank(lessonId, (quiz.at(-1)?.sort_order ?? 0) + 1))}>+ Pertanyaan</Button></div>
     <label className="quiz-admin-select">Pilih materi<select value={lessonId} onChange={(e) => { setLessonId(e.target.value); setMsg(null); }}>{lessons.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
     {msg && <div className={msg.ok ? "admin-ok" : "admin-error"}>{msg.text}</div>}
+    {error && <div className="admin-error">Gagal memuat kuis: {error}</div>}
     {loading ? <p className="lesson-empty">Memuat pertanyaan…</p> : quiz.length === 0 ? <div className="quiz-admin-empty">Belum ada pertanyaan untuk materi ini.</div> : <div className="quiz-admin-list">{quiz.map((item) => <article className="quiz-admin-item" key={item.id}><div><span className="quiz-admin-number">{String(item.sort_order).padStart(2, "0")}</span><div><b>{item.question}</b><small>{item.options.length} pilihan · {item.published ? "Terbit" : "Draf"}</small></div></div><div className="actions"><button onClick={() => setDraft({ ...item, options: [...item.options] })}>Ubah</button><button className="danger" onClick={() => void remove(item.id)}>Hapus</button></div></article>)}</div>}
+    {lesson?.slug === "belajar-investasi" && <RiskProfileQuizManager />}
   </div>;
 }

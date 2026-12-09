@@ -21,7 +21,7 @@ const topicRoutes: Record<string, string> = {
 const topicDetails: Record<string, { count: string; label: string }> = {
   "menabung-di-btn": { count: "Produk & layanan", label: "MENABUNG" },
 
-  "belajar-investasi": { count: "4 bab belajar", label: "INVESTASI" },
+  "belajar-investasi": { count: "2 bab belajar", label: "INVESTASI" },
 
   "kpr-di-btn": { count: "2 materi utama", label: "PEMBIAYAAN RUMAH" },
 

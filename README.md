@@ -21,7 +21,7 @@ Semua tabel memakai Row Level Security, jadi pengguna hanya bisa melihat datanya
 
 ## Admin, grafik, gambar, FAQ, dan dokumentasi
 
-1. Jalankan SQL di Supabase SQL Editor berurutan: `supabase/schema.sql`, `supabase/admin.sql`, `supabase/admin-grafik.sql`, lalu `supabase/content-media.sql`. `admin.sql` menyiapkan profil, role admin, materi, kuis, dan statistik dasar. `admin-grafik.sql` membuat `track_visit` dan statistik grafik yang dipakai dashboard. `content-media.sql` menyiapkan FAQ/dokumentasi serta bucket `site-media` (publik) dan `chat-attachments` (privat), masing-masing dengan batas unggahan 1 MB.
+1. Jalankan SQL di Supabase SQL Editor berurutan: `supabase/schema.sql`, `supabase/admin.sql`, `supabase/risk-profile-quiz.sql`, `supabase/admin-grafik.sql`, lalu `supabase/content-media.sql`. `admin.sql` menyiapkan profil, role admin, materi, kuis, dan statistik dasar. `risk-profile-quiz.sql` menyiapkan kuis profil risiko yang dapat dikelola di panel admin. `admin-grafik.sql` membuat `track_visit` dan statistik grafik yang dipakai dashboard. `content-media.sql` menyiapkan FAQ/dokumentasi serta bucket `site-media` (publik) dan `chat-attachments` (privat), masing-masing dengan batas unggahan 1 MB.
 2. Jadikan akunmu admin dengan SQL Editor (ganti alamat email):
    ```sql
    update public.profiles set role = 'admin', disabled = false
@@ -41,7 +41,7 @@ Gambar materi/dokumentasi diunggah lewat editor admin dan disisipkan sebagai Mar
 
 1. **Buat project** di https://supabase.com/dashboard.
 2. **Siapkan database**: buka *SQL Editor* dan jalankan berurutan `supabase/schema.sql`,
-   `supabase/admin.sql`, `supabase/admin-grafik.sql`, dan `supabase/content-media.sql`.
+   `supabase/admin.sql`, `supabase/risk-profile-quiz.sql`, `supabase/admin-grafik.sql`, dan `supabase/content-media.sql`.
    Untuk profil tim di halaman Tentang Kami, jalankan juga `supabase/developer_profiles.sql`.
 3. **Isi env**: salin `.env.example` menjadi `.env`, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`
    (*Project Settings > API*). Pakai anon key atau publishable key, **jangan** service role key.

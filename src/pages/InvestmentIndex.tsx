@@ -23,8 +23,8 @@ export default function InvestmentIndex() {
           </div>
           <h1 className="lesson-title">Belajar Investasi</h1>
           <p className="lesson-lead">
-            Ikuti materi berurutan dari dasar investasi, deposito, produk
-            deposito BTN, hingga instrumen pasar modal.
+            Mulai dengan simulasi profil risiko, kemudian pelajari dasar
+            investasi, obligasi, dan reksa dana.
           </p>
           <div className="lesson-reading-meta">
             <span>
@@ -38,14 +38,14 @@ export default function InvestmentIndex() {
           </div>
         </header>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:mt-12 lg:gap-6">
           {INVESTMENT_CHAPTERS.map((chapter, index) => (
             <Link
-              className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#064a91]/30 hover:shadow-lg sm:p-6"
+              className="group flex min-h-[280px] flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#064a91]/30 hover:shadow-lg sm:p-7"
               key={chapter.slug}
               to={`/learn/investasi/${chapter.slug}`}
             >
-              <div className="mb-5 flex items-center justify-between">
+              <div className="mb-6 flex items-center justify-between">
                 <span className="grid size-12 place-items-center rounded-2xl bg-[#064a91] text-white">
                   <Icon name="book" size={23} />
                 </span>
@@ -56,10 +56,10 @@ export default function InvestmentIndex() {
               <h2 className="font-[Plus_Jakarta_Sans] text-lg font-extrabold text-[#064a91]">
                 {chapter.title}
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-3 text-sm leading-7 text-slate-600">
                 {chapter.summary}
               </p>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+              <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-5">
                 <span className="text-xs font-semibold text-slate-500">
                   {chapter.subchapters.length} subbab
                 </span>

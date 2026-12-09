@@ -80,6 +80,15 @@ export interface LessonQuiz {
   published: boolean;
 }
 
+export interface RiskProfileQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  scores: number[];
+  sort_order: number;
+  published: boolean;
+}
+
 export interface FaqItem {
   id: string;
   question: string;

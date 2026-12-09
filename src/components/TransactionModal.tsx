@@ -12,16 +12,18 @@ const TYPES: { value: TxType; label: string }[] = [
 export function TransactionModal({
   onClose,
   onSave,
+  initialDate,
 }: {
   onClose: () => void
   /** Mengembalikan pesan error, atau null jika berhasil */
   onSave: (tx: NewTransaction) => Promise<string | null>
+  initialDate?: string
 }) {
   const [type, setType] = useState<TxType>('expense')
   const [title, setTitle] = useState('')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<TxCategory>('kebutuhan')
-  const [date, setDate] = useState(todayISO())
+  const [date, setDate] = useState(initialDate ?? todayISO())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

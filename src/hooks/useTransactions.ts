@@ -29,6 +29,7 @@ export function useTransactions(month: string) {
     const { data, error: err } = await supabase
       .from('transactions')
       .select(COLUMNS)
+      .eq('user_id', userId)
       .gte('occurred_on', start)
       .lt('occurred_on', end)
       .order('occurred_on', { ascending: false })
@@ -59,7 +60,11 @@ export function useTransactions(month: string) {
       if (!supabase || !userId) return 'Kamu harus masuk terlebih dahulu.'
       const previous = items
       setItems((list) => list.filter((t) => t.id !== id))
-      const { error: err } = await supabase.from('transactions').delete().eq('id', id)
+      const { error: err } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId)
       if (err) {
         setItems(previous)
         return 'Gagal menghapus transaksi. ' + err.message

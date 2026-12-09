@@ -42,6 +42,7 @@ export type MaterialChapter = {
 };
 
 const text = (content: string): MaterialBlock => ({ type: "text", content });
+const riskProfile = (): MaterialBlock => ({ type: "risk-profile" });
 
 const image = (
   fileName: string,
@@ -64,9 +65,7 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
       {
         title: "Simulasi Profil Risiko",
         blocks: [
-          {
-            type: "risk-profile",
-          },
+          riskProfile(),
         ],
       },
       {
@@ -94,7 +93,7 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
               "Catat pemasukan dan pengeluaran untuk menyusun target keuangan.",
             target: "calculate",
           },
-        ],
+        ] satisfies RelatedMaterial[],
       },
       {
         title: "Proses Keputusan Investasi",
@@ -168,6 +167,20 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
             target: "lesson",
             slug: "dokumen-kredit",
           },
+        ] satisfies RelatedMaterial[],
+      },
+      {
+        title: "Pentingnya Menyiapkan Dana Darurat",
+        blocks: [
+          text(
+            "Dana darurat adalah kesiapan finansial untuk melindungi keuangan dari kebutuhan mendadak. Dana ini membantu memenuhi pengeluaran tak terduga tanpa bergantung pada pencairan aset yang sudah dimiliki.\n\nDana darurat perlu bersifat likuid, dialokasikan untuk tujuan penggunaan yang spesifik, dan dibangun secara konsisten.",
+          ),
+          text(
+            "### Karakteristik Dana Darurat\n\n- **Likuid:** mudah dicairkan menjadi uang tunai ketika kebutuhan mendesak muncul.\n- **Tujuan penggunaan spesifik:** dialokasikan khusus untuk kebutuhan darurat di luar perencanaan normal, seperti kehilangan pekerjaan, biaya pengobatan, kecelakaan, atau kerusakan tempat tinggal.\n- **Dibangun secara konsisten:** sisihkan pendapatan secara teratur hingga mencapai target, lalu tinjau kembali apabila terjadi perubahan tanggungan atau pengeluaran.",
+          ),
+          text(
+            "| Status dan jumlah tanggungan | Target dana darurat |\n| --- | --- |\n| Belum menikah, tanpa tanggungan | 3-6 kali pengeluaran bulanan |\n| Menikah, tanggungan satu orang (istri) | 6-9 kali pengeluaran bulanan |\n| Menikah, tanggungan tiga orang (istri dan anak) | 9-12 kali pengeluaran bulanan |",
+          ),
         ],
       },
     ],
@@ -209,7 +222,7 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
             target: "lesson",
             slug: "menabung-di-btn",
           },
-        ],
+        ] satisfies RelatedMaterial[],
       },
       {
         title: "Istilah Penting dalam Deposito",
@@ -345,7 +358,7 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
   },
   {
     slug: "investasi-pasar-modal",
-    title: "BAB 4: Investasi Pasar Modal",
+    title: "BAB 2: Investasi Pasar Modal",
     summary:
       "Pelajari dasar obligasi dan reksa dana, termasuk potensi hasil dan risikonya.",
     subchapters: [
@@ -367,4 +380,8 @@ export const INVESTMENT_CHAPTERS: MaterialChapter[] = [
       },
     ],
   },
-];
+].filter(
+  (chapter) =>
+    chapter.slug !== "deposito-berjangka" &&
+    chapter.slug !== "produk-deposito-btn",
+);

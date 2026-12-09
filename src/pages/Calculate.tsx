@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext'
 import { CHALLENGE_ITEMS, useChallenge } from '@/hooks/useChallenge'
 import { useSimulation, type SaveStatus } from '@/hooks/useSimulation'
 import { useTransactions } from '@/hooks/useTransactions'
-import { currentMonth, formatDate, formatIDR, formatPercent, monthLabel, shiftMonth } from '@/lib/format'
+import { currentMonth, formatDate, formatIDR, formatPercent, monthLabel, shiftMonth, todayISO } from '@/lib/format'
 import { summarize } from '@/lib/summary'
 import type { Transaction } from '@/lib/types'
 
@@ -69,6 +69,12 @@ export default function Calculate() {
 
   const addTransaction = () => (user ? setTxOpen(true) : openAuth())
 
+  const scrollToAddTransaction = () => {
+    document
+      .getElementById("add-transaction-button")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }
+
   return (
     <>
       <section id="calculate" className="section calculate-section">
@@ -82,11 +88,11 @@ export default function Calculate() {
             <div className="calc-form scroll-reveal">
               <div className="panel-title"><span><Icon name="calculator" /></span><div><h3>Simulasi anggaran bulanan</h3><p>Masukkan estimasi kondisi keuanganmu</p></div></div>
               <div className="form-grid">
-                <MoneyInput label="Penghasilan bersih" value={income} setValue={(n) => sim.setField('income', n)} />
-                <MoneyInput label="Kebutuhan pokok & rutin" value={needs} setValue={(n) => sim.setField('needs', n)} />
+                <MoneyInput label="Penghasilan" value={income} setValue={(n) => sim.setField('income', n)} />
+                <MoneyInput label="Pengeluaran (dana darurat + pokok)" value={needs} setValue={(n) => sim.setField('needs', n)} />
                 <MoneyInput label="Cicilan berjalan" value={debt} setValue={(n) => sim.setField('debt', n)} />
                 <MoneyInput label="Perkiraan cicilan rumah" value={homeInstallment} setValue={(n) => sim.setField('home_installment', n)} />
-                <MoneyInput label="Target tabungan" value={saving} setValue={(n) => sim.setField('saving', n)} wide />
+                <MoneyInput label="Tabungan Jangka pendek" value={saving} setValue={(n) => sim.setField('saving', n)} wide />
               </div>
               <div className="save-status">
                 {user ? (
@@ -103,6 +109,14 @@ export default function Calculate() {
               <span className="result-label">SISA ANGGARANMU</span>
               <strong className={remaining < 0 ? 'negative' : ''}>{formatIDR(remaining)}</strong>
               <p>Setelah kebutuhan, cicilan, dan tabungan terpenuhi.</p>
+              <button
+                className="calc-add-transaction"
+                onClick={scrollToAddTransaction}
+                type="button"
+              >
+                <Icon name="plus" size={18} />
+                Tambah transaksi
+              </button>
               <div className="score">
                 <div className="score-head"><span>Rasio cicilan</span><b>{ratio}%</b></div>
                 <div className="progress"><i style={{ width: `${Math.min(ratio, 100)}%` }} /></div>
@@ -118,7 +132,12 @@ export default function Calculate() {
         <div className="container">
           <div className="section-heading compact scroll-reveal">
             <div><div className="section-kicker">RINGKASAN KEUANGAN</div><h2>Satu tampilan untuk<br />keuangan yang terkendali.</h2></div>
-            <Button variant="secondary" onClick={addTransaction}><Icon name="plus" size={18} /> Tambah transaksi</Button>
+            <Button
+              variant="secondary"
+              onClick={addTransaction}
+            >
+              <Icon name="plus" size={18} /> Tambah transaksi
+            </Button>
           </div>
 
           {!user && (
@@ -167,7 +186,7 @@ export default function Calculate() {
                     <span><Icon name="wallet" size={26} /></span>
                     <b>Belum ada transaksi di {monthLabel(month)}</b>
                     <p>Mulai dengan mencatat pemasukan atau pengeluaran pertamamu.</p>
-                    <Button onClick={() => setTxOpen(true)}><Icon name="plus" size={18} /> Tambah transaksi</Button>
+                    <Button id="add-transaction-button" onClick={() => setTxOpen(true)}><Icon name="plus" size={18} /> Tambah transaksi</Button>
                   </div>
                 )}
                 <div className="tx-list">
@@ -231,7 +250,7 @@ export default function Calculate() {
         const err = await tx.add(t)
         if (!err) setMonth(t.occurred_on.slice(0, 7))
         return err
-      }} />}
+      }} initialDate={month === currentMonth() ? todayISO() : `${month}-01`} />}
     </>
   )
 }

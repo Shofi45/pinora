@@ -9,6 +9,7 @@ export function Button({
   disabled = false,
   ariaLabel,
   title,
+  id,
 }: {
   children: ReactNode
   variant?: 'primary' | 'secondary' | 'ghost'
@@ -18,9 +19,10 @@ export function Button({
   disabled?: boolean
   ariaLabel?: string
   title?: string
+  id?: string
 }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`btn btn-${variant} ${className}`} aria-label={ariaLabel} title={title}>
+    <button id={id} type={type} onClick={onClick} disabled={disabled} className={`btn btn-${variant} ${className}`} aria-label={ariaLabel} title={title}>
       {children}
     </button>
   )

@@ -13,7 +13,9 @@ function investmentContent() {
           ...subchapter.blocks.map((block) =>
             block.type === "text"
               ? block.content
-              : `![${block.alt}](${block.src})\n\n${block.caption}`,
+              : block.type === "image"
+                ? `![${block.alt}](${block.src})\n\n${block.caption}`
+                : "",
           ),
         ]
           .filter(Boolean)
