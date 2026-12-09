@@ -1,5 +1,6 @@
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
+import { HomeDocumentationGallery } from '@/components/HomeDocumentationGallery'
 import { useAuth } from '@/context/AuthContext'
 import { useTransactions } from '@/hooks/useTransactions'
 import { currentMonth, formatIDR } from '@/lib/format'
@@ -58,6 +59,7 @@ export default function Home() {
             <button className="scroll-reveal" onClick={() => go('calculate')}><span><Icon name="calculator" /></span><div><small>LANGKAH 3</small><b>Hitung kemampuanmu</b></div><Icon name="chevron" /></button>
           </div>
         </section>
+        <HomeDocumentationGallery />
     </>
   )
 }
