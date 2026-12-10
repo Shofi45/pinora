@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { LessonQuiz } from "@/lib/types";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function useLessonQuiz(lessonId: string | undefined, includeDrafts = false) {
   const [quiz, setQuiz] = useState<LessonQuiz[]>([]);
   const [loading, setLoading] = useState(Boolean(supabase && lessonId));
@@ -11,9 +13,17 @@ export function useLessonQuiz(lessonId: string | undefined, includeDrafts = fals
     if (!supabase || !lessonId) {
       setQuiz([]);
       setLoading(false);
+      setError(null);
+      return;
+    }
+    if (!UUID_PATTERN.test(lessonId)) {
+      setQuiz([]);
+      setLoading(false);
+      setError("ID materi bukan UUID. Pilih materi yang tersimpan di database.");
       return;
     }
     setLoading(true);
+    setError(null);
     const query = supabase.from("lesson_quizzes").select("*").eq("lesson_id", lessonId).order("sort_order");
     const { data, error: queryError } = includeDrafts
       ? await query

@@ -10,23 +10,23 @@ type Draft = Omit<LessonQuiz, "id"> & { id: string | null };
 const blank = (lessonId: string, order: number): Draft => ({ id: null, lesson_id: lessonId, question: "", options: ["", "", "", ""], answer_index: 0, explanation: "", sort_order: order, published: true });
 
 export default function AdminQuiz() {
-  const { lessons } = useLessons();
+  const { lessons, loading: lessonsLoading, fromDb, error: lessonsError } = useLessons();
   const [lessonId, setLessonId] = useState("");
-  const { quiz, loading, error, reload } = useLessonQuiz(lessonId, true);
+  const { quiz, loading: quizLoading, error: quizError, reload } = useLessonQuiz(fromDb ? lessonId : undefined, true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const lesson = useMemo(() => lessons.find((item) => item.id === lessonId), [lessonId, lessons]);
 
   useEffect(() => {
-    if (!lessons.length) {
+    if (!fromDb || !lessons.length) {
       setLessonId("");
       return;
     }
     if (!lessons.some((item) => item.id === lessonId)) {
       setLessonId(lessons[0].id);
     }
-  }, [lessonId, lessons]);
+  }, [fromDb, lessonId, lessons]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -65,11 +65,24 @@ export default function AdminQuiz() {
   </form>;
 
   return <div className="admin-panel">
-    <div className="admin-toolbar"><div><h3>Kelola kuis</h3><p className="admin-muted">Buat kuis singkat di akhir setiap materi.</p></div><Button disabled={!lessonId} onClick={() => setDraft(blank(lessonId, (quiz.at(-1)?.sort_order ?? 0) + 1))}>+ Pertanyaan</Button></div>
-    <label className="quiz-admin-select">Pilih materi<select value={lessonId} onChange={(e) => { setLessonId(e.target.value); setMsg(null); }}>{lessons.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+    <div className="admin-toolbar"><div><h3>Kelola kuis</h3><p className="admin-muted">Buat kuis singkat di akhir setiap materi.</p></div><Button disabled={!fromDb || lessonsLoading || !lessonId} onClick={() => setDraft(blank(lessonId, (quiz.at(-1)?.sort_order ?? 0) + 1))}>+ Pertanyaan</Button></div>
     {msg && <div className={msg.ok ? "admin-ok" : "admin-error"}>{msg.text}</div>}
-    {error && <div className="admin-error">Gagal memuat kuis: {error}</div>}
-    {loading ? <p className="lesson-empty">Memuat pertanyaan…</p> : quiz.length === 0 ? <div className="quiz-admin-empty">Belum ada pertanyaan untuk materi ini.</div> : <div className="quiz-admin-list">{quiz.map((item) => <article className="quiz-admin-item" key={item.id}><div><span className="quiz-admin-number">{String(item.sort_order).padStart(2, "0")}</span><div><b>{item.question}</b><small>{item.options.length} pilihan · {item.published ? "Terbit" : "Draf"}</small></div></div><div className="actions"><button onClick={() => setDraft({ ...item, options: [...item.options] })}>Ubah</button><button className="danger" onClick={() => void remove(item.id)}>Hapus</button></div></article>)}</div>}
-    {lesson?.slug === "belajar-investasi" && <RiskProfileQuizManager />}
+    {lessonsLoading ? (
+      <p className="lesson-empty">Memuat daftar materi…</p>
+    ) : !fromDb ? (
+      <div className="admin-error">
+        Tidak dapat memuat materi dari database. Kuis tidak bisa memakai ID materi contoh.
+        {lessonsError ? ` ${lessonsError}` : " Periksa koneksi Supabase dan tabel lessons."}
+      </div>
+    ) : lessons.length === 0 ? (
+      <div className="quiz-admin-empty">Belum ada materi di database.</div>
+    ) : (
+      <>
+        <label className="quiz-admin-select">Pilih materi<select value={lessonId} onChange={(e) => { setLessonId(e.target.value); setMsg(null); }}>{lessons.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+        {quizError && <div className="admin-error">Gagal memuat kuis: {quizError}</div>}
+        {quizLoading ? <p className="lesson-empty">Memuat pertanyaan…</p> : quiz.length === 0 ? <div className="quiz-admin-empty">Belum ada pertanyaan untuk materi ini.</div> : <div className="quiz-admin-list">{quiz.map((item) => <article className="quiz-admin-item" key={item.id}><div><span className="quiz-admin-number">{String(item.sort_order).padStart(2, "0")}</span><div><b>{item.question}</b><small>{item.options.length} pilihan · {item.published ? "Terbit" : "Draf"}</small></div></div><div className="actions"><button onClick={() => setDraft({ ...item, options: [...item.options] })}>Ubah</button><button className="danger" onClick={() => void remove(item.id)}>Hapus</button></div></article>)}</div>}
+        {lesson?.slug === "belajar-investasi" && <RiskProfileQuizManager />}
+      </>
+    )}
   </div>;
 }

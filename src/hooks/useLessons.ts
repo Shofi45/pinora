@@ -11,9 +11,14 @@ export function useLessons() {
   const [lessons, setLessons] = useState<Lesson[]>(FALLBACK_LESSONS);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [fromDb, setFromDb] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) {
+      setError("Supabase belum dikonfigurasi.");
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const { data, error } = await supabase
       .from("lessons")
@@ -23,9 +28,11 @@ export function useLessons() {
     if (error || !data) {
       setLessons(FALLBACK_LESSONS);
       setFromDb(false);
+      setError(error?.message ?? "Daftar materi tidak tersedia.");
     } else {
       setLessons(data as Lesson[]);
       setFromDb(true);
+      setError(null);
     }
     setLoading(false);
   }, []);
@@ -34,5 +41,5 @@ export function useLessons() {
     void reload();
   }, [reload]);
 
-  return { lessons, loading, fromDb, reload };
+  return { lessons, loading, fromDb, error, reload };
 }
