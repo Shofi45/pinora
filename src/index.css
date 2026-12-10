@@ -7095,8 +7095,9 @@
   display: grid;
   gap: 8px;
 }
-.markdown-editor > textarea {
+.markdown-wysiwyg {
   width: 100%;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -7104,6 +7105,65 @@
   background: white;
   font: 14px/1.65 "Plus Jakarta Sans", sans-serif;
   resize: vertical;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.markdown-wysiwyg:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+}
+.markdown-wysiwyg:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+.markdown-wysiwyg p {
+  margin: 0 0 0.65em;
+}
+.markdown-wysiwyg > :last-child {
+  margin-bottom: 0;
+}
+.markdown-wysiwyg h2,
+.markdown-wysiwyg h3 {
+  color: var(--navy);
+  line-height: 1.35;
+  margin: 0.55em 0;
+}
+.markdown-wysiwyg h2 {
+  font-size: 1.35em;
+}
+.markdown-wysiwyg h3 {
+  font-size: 1.15em;
+}
+.markdown-wysiwyg ul,
+.markdown-wysiwyg ol {
+  margin: 0 0 0.65em;
+  padding-left: 1.7em;
+}
+.markdown-wysiwyg table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.markdown-wysiwyg th,
+.markdown-wysiwyg td {
+  min-width: 70px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.markdown-wysiwyg th {
+  color: var(--navy);
+  background: #edf4fc;
+  font-weight: 700;
+}
+.markdown-wysiwyg img {
+  max-width: 100%;
+  height: auto;
 }
 .markdown-editor > small,
 .admin-content-editor > small {
@@ -7932,6 +7992,28 @@
   background: #eaf3fd;
   transform: none;
   box-shadow: none;
+}
+.markdown-toolbar-group > .markdown-toolbar-text-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.markdown-toolbar-group > .markdown-toolbar-text-action:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+.markdown-toolbar-group > .markdown-toolbar-text-action:disabled:hover {
+  color: #94a3b8;
+  background: transparent;
 }
 .markdown-toolbar-group > button:focus-visible,
 .markdown-toolbar .image-upload-icon-button:focus-visible {

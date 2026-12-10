@@ -40,6 +40,7 @@ export type IconName =
   | "align-right"
   | "align-justify"
   | "link"
+  | "table"
   | "image";
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -300,6 +301,12 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     link: (
       <>
         <path d="m10 13.5 4-4M7.5 15.5l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.5 8.5l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" />
+      </>
+    ),
+    table: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 10h18M9 4v16M15 4v16" />
       </>
     ),
     image: (
