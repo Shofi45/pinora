@@ -72,7 +72,7 @@ grant select on public.risk_profile_questions to anon, authenticated;
 grant insert, update, delete on public.risk_profile_questions to authenticated;
 grant all on public.risk_profile_questions to service_role;
 
-insert into public.risk_profile_questions
+insert into public.risk_profile_questions as existing
   (id, question, options, scores, sort_order, published)
 values
   (
@@ -94,7 +94,7 @@ values
   (
     '10000000-0000-4000-8000-000000000003',
     'Jenis nasabah manakah di bawah ini yang sesuai dengan toleransi risiko Anda?',
-    '["Risk Averse","Risk Neutral","Risk Taker"]'::jsonb,
+    '["Risk Averse — tidak sanggup menanggung risiko penurunan nilai investasi.","Risk Neutral — sanggup mengambil risiko sedang/moderat dengan tetap hati-hati dalam memilih instrumen.","Risk Taker — sanggup menerima risiko lebih tinggi dengan harapan memperoleh hasil investasi lebih tinggi."]'::jsonb,
     '[2,5,10]'::jsonb,
     3,
     true
@@ -102,7 +102,7 @@ values
   (
     '10000000-0000-4000-8000-000000000004',
     'Bagaimana pandangan Anda mengenai kemungkinan Anda kehilangan sebagian dari pokok investasi Anda?',
-    '["Saya tidak bersedia mengalami kerugian dari investasi","Saya bersedia menerima sedikit fluktuasi investasi saya karena saya melakukan untuk jangka panjang","Saya bersedia mengambil lebih banyak risiko untuk mendapatkan keuntungan yang optimal"]'::jsonb,
+    '["Saya tidak bersedia mengalami kerugian dari investasi saya.","Saya bersedia menerima sedikit fluktuasi investasi saya karena saya melakukan untuk jangka panjang","Saya bersedia mengambil lebih banyak risiko untuk mendapatkan keuntungan yang optimal"]'::jsonb,
     '[2,5,10]'::jsonb,
     4,
     true
@@ -131,6 +131,10 @@ values
     7,
     true
   )
-on conflict (id) do nothing;
+on conflict (id) do update
+  set options = excluded.options,
+      updated_at = now()
+  where existing.options = '["Risk Averse","Risk Neutral","Risk Taker"]'::jsonb
+    or existing.options = '["Saya tidak bersedia mengalami kerugian dari investasi","Saya bersedia menerima sedikit fluktuasi investasi saya karena saya melakukan untuk jangka panjang","Saya bersedia mengambil lebih banyak risiko untuk mendapatkan keuntungan yang optimal"]'::jsonb;
 
 commit;

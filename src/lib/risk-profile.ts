@@ -26,7 +26,11 @@ export const DEFAULT_RISK_PROFILE_QUESTIONS: RiskProfileQuestion[] = [
     id: "10000000-0000-4000-8000-000000000003",
     question:
       "Jenis nasabah manakah di bawah ini yang sesuai dengan toleransi risiko Anda?",
-    options: ["Risk Averse", "Risk Neutral", "Risk Taker"],
+    options: [
+      "Risk Averse — tidak sanggup menanggung risiko penurunan nilai investasi.",
+      "Risk Neutral — sanggup mengambil risiko sedang/moderat dengan tetap hati-hati dalam memilih instrumen.",
+      "Risk Taker — sanggup menerima risiko lebih tinggi dengan harapan memperoleh hasil investasi lebih tinggi.",
+    ],
     scores: [2, 5, 10],
     sort_order: 3,
     published: true,
@@ -36,7 +40,7 @@ export const DEFAULT_RISK_PROFILE_QUESTIONS: RiskProfileQuestion[] = [
     question:
       "Bagaimana pandangan Anda mengenai kemungkinan Anda kehilangan sebagian dari pokok investasi Anda?",
     options: [
-      "Saya tidak bersedia mengalami kerugian dari investasi",
+      "Saya tidak bersedia mengalami kerugian dari investasi saya.",
       "Saya bersedia menerima sedikit fluktuasi investasi saya karena saya melakukan untuk jangka panjang",
       "Saya bersedia mengambil lebih banyak risiko untuk mendapatkan keuntungan yang optimal",
     ],
