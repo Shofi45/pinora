@@ -82,8 +82,8 @@ const accents = [
 ];
 
 export default function Learn() {
-  const { lessons, fromDb } = useLessons();
-  const topics = fromDb ? lessons : FALLBACK_LESSONS;
+  const { lessons, loading, fromDb } = useLessons();
+  const topics = loading ? [] : fromDb ? lessons : FALLBACK_LESSONS;
 
   return (
     <section
@@ -136,67 +136,73 @@ export default function Learn() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {topics.map((topic, index) => {
-            const details = topicDetails[topic.slug];
-            const chapterCount = topic.content.trim()
-              ? parseLessonOutline(topic.content).chapters.length
-              : null;
-            const count =
-              chapterCount !== null
-                ? `${chapterCount} bab belajar`
-                : details?.count;
+        {loading ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-600">
+            Memuat materi terbaru…
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {topics.map((topic, index) => {
+              const details = topicDetails[topic.slug];
+              const chapterCount = topic.content.trim()
+                ? parseLessonOutline(topic.content).chapters.length
+                : null;
+              const count =
+                chapterCount !== null
+                  ? `${chapterCount} bab belajar`
+                  : details?.count;
 
-            const artwork = accents[index] ?? accents[0];
+              const artwork = accents[index] ?? accents[0];
 
-            const href = topicRoutes[topic.slug] ?? "/learn";
+              const href = topicRoutes[topic.slug] ?? "/learn";
 
-            return (
-              <Link
-                to={href}
-                className="group flex min-h-64 flex-col overflow-hidden rounded-[25px] border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(6,74,145,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a91] motion-reduce:transition-none"
-                key={topic.slug}
-              >
-                <div
-                  className={`relative isolate flex min-h-28 items-start justify-between overflow-hidden bg-gradient-to-br p-5 ${artwork.surface}`}
+              return (
+                <Link
+                  to={href}
+                  className="group flex min-h-64 flex-col overflow-hidden rounded-[25px] border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(6,74,145,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a91] motion-reduce:transition-none"
+                  key={topic.slug}
                 >
                   <div
-                    className={`absolute -top-10 -right-7 size-32 rounded-full ${artwork.orb}`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`relative grid size-14 place-items-center rounded-[18px] shadow-sm ${artwork.icon}`}
+                    className={`relative isolate flex min-h-28 items-start justify-between overflow-hidden bg-gradient-to-br p-5 ${artwork.surface}`}
                   >
-                    <Icon name={topic.icon} size={27} />
-                  </span>
-                  <span className="relative rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 font-[Plus_Jakarta_Sans] text-xs font-extrabold tracking-wide text-[#064a91]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <span className="text-[10px] font-extrabold tracking-[0.16em] text-slate-500">
-                    {details?.label ?? "MATERI BELAJAR"}
-                  </span>
-                  <h3 className="mt-2 font-[Plus_Jakarta_Sans] text-xl leading-snug font-extrabold tracking-[-0.035em] text-[#064a91]">
-                    {topic.title}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">
-                    {topic.summary}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      {count}
+                    <div
+                      className={`absolute -top-10 -right-7 size-32 rounded-full ${artwork.orb}`}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`relative grid size-14 place-items-center rounded-[18px] shadow-sm ${artwork.icon}`}
+                    >
+                      <Icon name={topic.icon} size={27} />
                     </span>
-                    <span className="inline-flex items-center gap-2 text-sm font-bold text-[#064a91] transition group-hover:gap-3">
-                      Lihat materi
-                      <Icon name="arrow" size={16} />
+                    <span className="relative rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 font-[Plus_Jakarta_Sans] text-xs font-extrabold tracking-wide text-[#064a91]">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <span className="text-[10px] font-extrabold tracking-[0.16em] text-slate-500">
+                      {details?.label ?? "MATERI BELAJAR"}
+                    </span>
+                    <h3 className="mt-2 font-[Plus_Jakarta_Sans] text-xl leading-snug font-extrabold tracking-[-0.035em] text-[#064a91]">
+                      {topic.title}
+                    </h3>
+                    <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">
+                      {topic.summary}
+                    </p>
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                      <span className="text-xs font-semibold text-slate-500">
+                        {count}
+                      </span>
+                      <span className="inline-flex items-center gap-2 text-sm font-bold text-[#064a91] transition group-hover:gap-3">
+                        Lihat materi
+                        <Icon name="arrow" size={16} />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

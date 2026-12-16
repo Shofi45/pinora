@@ -8,7 +8,9 @@ import type { Lesson } from "@/lib/types";
  * sedangkan admin menerima semuanya. `fromDb` false berarti data bawaan (tabel belum ada / error).
  */
 export function useLessons() {
-  const [lessons, setLessons] = useState<Lesson[]>(FALLBACK_LESSONS);
+  const [lessons, setLessons] = useState<Lesson[]>(
+    supabase ? [] : FALLBACK_LESSONS,
+  );
   const [loading, setLoading] = useState(Boolean(supabase));
   const [fromDb, setFromDb] = useState(false);
   const [error, setError] = useState<string | null>(null);
