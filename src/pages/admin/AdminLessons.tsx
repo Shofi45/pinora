@@ -82,9 +82,7 @@ export default function AdminLessons() {
     ) ?? 0;
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
-    setDraft((current) =>
-      current ? { ...current, [key]: value } : current,
-    );
+    setDraft((current) => (current ? { ...current, [key]: value } : current));
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -120,8 +118,19 @@ export default function AdminLessons() {
       const result = await supabase
         .from("lessons")
         .update(payload)
-        .eq("id", draft.id);
+        .eq("id", draft.id)
+        .select("id")
+        .maybeSingle();
+
       error = result.error;
+
+      if (!error && !result.data) {
+        error = {
+          code: "UPDATE_NOT_FOUND",
+          message:
+            "Perubahan tidak tersimpan karena tema tidak ditemukan atau akses admin sudah berakhir. Muat ulang lalu coba lagi.",
+        };
+      }
     } else {
       const result = await supabase
         .from("lessons")
@@ -194,7 +203,9 @@ export default function AdminLessons() {
     }
     setMsg({
       ok: true,
-      text: lesson.published ? "Tema ditarik dari publik." : "Tema diterbitkan.",
+      text: lesson.published
+        ? "Tema ditarik dari publik."
+        : "Tema diterbitkan.",
     });
     await reload();
   };
@@ -342,9 +353,7 @@ export default function AdminLessons() {
                   required
                   maxLength={60}
                   value={draft.slug}
-                  onChange={(event) =>
-                    set("slug", slugify(event.target.value))
-                  }
+                  onChange={(event) => set("slug", slugify(event.target.value))}
                 />
                 <small>/learn/{draft.slug || "…"}</small>
               </label>
@@ -564,7 +573,10 @@ export default function AdminLessons() {
             </div>
             <div className="curriculum-overview-chapters">
               {selectedOutline.chapters.map((chapter, index) => (
-                <article className="curriculum-overview-chapter" key={chapter.id}>
+                <article
+                  className="curriculum-overview-chapter"
+                  key={chapter.id}
+                >
                   <div className="curriculum-overview-chapter-heading">
                     <span className="curriculum-step-number">
                       {String(index + 1).padStart(2, "0")}
@@ -583,7 +595,9 @@ export default function AdminLessons() {
                           </b>
                           {material.content && (
                             <small>
-                              {material.content.replace(/\s+/g, " ").slice(0, 150)}
+                              {material.content
+                                .replace(/\s+/g, " ")
+                                .slice(0, 150)}
                             </small>
                           )}
                         </li>
@@ -606,7 +620,9 @@ export default function AdminLessons() {
           </section>
         ) : (
           <div className="curriculum-empty curriculum-main-empty">
-            {loading ? "Memuat tema..." : "Pilih tema di sidebar untuk melihat isinya."}
+            {loading
+              ? "Memuat tema..."
+              : "Pilih tema di sidebar untuk melihat isinya."}
           </div>
         )}
       </main>

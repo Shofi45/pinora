@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { uid } from "@/lib/format";
@@ -20,6 +20,19 @@ export function CurriculumEditor({
   const [activeChapterId, setActiveChapterId] = useState(
     () => parseLessonOutline(value).chapters[0]?.id ?? null,
   );
+
+  useEffect(() => {
+    const next = parseLessonOutline(value);
+
+    setOutline(next);
+
+    setActiveChapterId((current) =>
+      next.chapters.some((chapter) => chapter.id === current)
+        ? current
+        : (next.chapters[0]?.id ?? null),
+    );
+  }, [value]);
+
   const activeChapter = outline.chapters.find(
     (chapter) => chapter.id === activeChapterId,
   );
@@ -111,7 +124,9 @@ export function CurriculumEditor({
     <div className="curriculum-editor">
       <section className="curriculum-theme-intro">
         <div>
-          <h4>Pengantar tema <span>Opsional</span></h4>
+          <h4>
+            Pengantar tema <span>Opsional</span>
+          </h4>
           <p>Pengantar tampil sebelum daftar bab pada halaman belajar.</p>
         </div>
         <MarkdownEditor
@@ -143,9 +158,7 @@ export function CurriculumEditor({
               <button
                 type="button"
                 key={chapter.id}
-                className={
-                  chapter.id === activeChapterId ? "active" : ""
-                }
+                className={chapter.id === activeChapterId ? "active" : ""}
                 onClick={() => setActiveChapterId(chapter.id)}
               >
                 <span>{String(index + 1).padStart(2, "0")}</span>
@@ -250,7 +263,9 @@ export function CurriculumEditor({
               </label>
 
               <div className="curriculum-chapter-intro">
-                <label>Pengantar bab <span>Opsional</span></label>
+                <label>
+                  Pengantar bab <span>Opsional</span>
+                </label>
                 <MarkdownEditor
                   value={activeChapter.intro}
                   onChange={(intro) =>
