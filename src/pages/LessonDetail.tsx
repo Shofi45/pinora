@@ -7,6 +7,7 @@ import { LessonVisuals } from "@/components/LessonVisuals";
 import { useLessons } from "@/hooks/useLessons";
 import creditMaterial from "@/data/materials/dokumen-kredit.json";
 import savingMaterial from "@/data/materials/menabung-di-btn.json";
+import { getBuiltInLessonContent } from "@/lib/lesson-content";
 import { getMediaUrl } from "@/lib/media";
 
 const sourceContent: Record<string, string> = {
@@ -19,9 +20,20 @@ export default function LessonDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { lessons, loading } = useLessons();
-  const lesson = lessons.find((l) => l.slug === slug);
+  const lesson = lessons.find(
+    (item) =>
+      item.slug === slug ||
+      (slug === "investasi" &&
+        (item.slug === "belajar-investasi" || item.slug === "investasi")),
+  );
   const sourceText = sourceContent[lesson?.slug ?? ""];
-  const content = (sourceText || lesson?.content.trim() || "").replace(
+  const builtInText = lesson ? getBuiltInLessonContent(lesson.slug) : null;
+  const content = (
+    sourceText ||
+    lesson?.content.trim() ||
+    builtInText ||
+    ""
+  ).replace(
     /\]\((\/(?:materi|images)\/[^)]+)\)/g,
     (_match, path: string) => `](${getMediaUrl(path)})`,
   );

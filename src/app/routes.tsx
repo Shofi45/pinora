@@ -15,7 +15,6 @@ import Documentation from "@/pages/Documentation";
 import Faq from "@/pages/Faq";
 import Home from "@/pages/Home";
 import InvestmentChapter from "@/pages/InvestmentChapter";
-import InvestmentIndex from "@/pages/InvestmentIndex";
 import KprMaterials from "@/pages/KprMaterials";
 import KprProductMaterial from "@/pages/KprProductMaterial";
 import Learn from "@/pages/Learn";
@@ -32,7 +31,7 @@ export const router = createBrowserRouter(
       children: [
         { index: true, element: <Home /> },
         { path: "learn", element: <Learn /> },
-        { path: "learn/investasi", element: <InvestmentIndex /> },
+        { path: "learn/investasi", element: <LessonDetail /> },
         {
           path: "learn/investasi/:chapterSlug",
           element: <InvestmentChapter />,

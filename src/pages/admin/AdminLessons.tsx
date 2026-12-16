@@ -121,9 +121,7 @@ export default function AdminLessons() {
         .eq("id", draft.id)
         .select("id")
         .maybeSingle();
-
       error = result.error;
-
       if (!error && !result.data) {
         error = {
           code: "UPDATE_NOT_FOUND",

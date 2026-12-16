@@ -20,19 +20,15 @@ export function CurriculumEditor({
   const [activeChapterId, setActiveChapterId] = useState(
     () => parseLessonOutline(value).chapters[0]?.id ?? null,
   );
-
   useEffect(() => {
     const next = parseLessonOutline(value);
-
     setOutline(next);
-
     setActiveChapterId((current) =>
       next.chapters.some((chapter) => chapter.id === current)
         ? current
         : (next.chapters[0]?.id ?? null),
     );
   }, [value]);
-
   const activeChapter = outline.chapters.find(
     (chapter) => chapter.id === activeChapterId,
   );

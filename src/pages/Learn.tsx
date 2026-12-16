@@ -1,22 +1,33 @@
-import { Link } from "react-router"
+import { Link } from "react-router";
 
-import { Icon } from "@/components/Icon"
+import { Icon } from "@/components/Icon";
 
-import { FALLBACK_LESSONS } from "@/lib/lessons"
+import { FALLBACK_LESSONS } from "@/lib/lessons";
+import { parseLessonOutline } from "@/lib/lesson-outline";
+import { useLessons } from "@/hooks/useLessons";
 
 const topicRoutes: Record<string, string> = {
   "menabung-di-btn": "/learn/menabung-di-btn",
 
-  "belajar-investasi": "/learn/investasi",
+  "belajar-investasi": "/learn/belajar-investasi",
+
+  investasi: "/learn/belajar-investasi",
+
+  "tabungan-btn-dan-customer-service":
+    "/learn/tabungan-btn-dan-customer-service",
 
   "kpr-di-btn": "/learn/kpr",
 
   "sc-btn": "/learn/sc-btn",
 
+  "dokumen-kredit-dan-agunan": "/learn/dokumen-kredit-dan-agunan",
+
+  "panduan-kredit-rumah-btn": "/learn/panduan-kredit-rumah-btn",
+
   "dokumen-kredit": "/learn/dokumen-kredit",
 
   "keuangan-pribadi": "/learn/keuangan-pribadi",
-}
+};
 
 const topicDetails: Record<string, { count: string; label: string }> = {
   "menabung-di-btn": { count: "Produk & layanan", label: "MENABUNG" },
@@ -30,7 +41,7 @@ const topicDetails: Record<string, { count: string; label: string }> = {
   "dokumen-kredit": { count: "9 dokumen penting", label: "KREDIT" },
 
   "keuangan-pribadi": { count: "Catat & evaluasi", label: "KEUANGAN PRIBADI" },
-}
+};
 
 const accents = [
   {
@@ -68,9 +79,12 @@ const accents = [
     icon: "bg-rose-100 text-rose-800",
     orb: "bg-rose-200/50",
   },
-]
+];
 
 export default function Learn() {
+  const { lessons, fromDb } = useLessons();
+  const topics = fromDb ? lessons : FALLBACK_LESSONS;
+
   return (
     <section
       id="learn"
@@ -123,12 +137,19 @@ export default function Learn() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {FALLBACK_LESSONS.map((topic, index) => {
-            const details = topicDetails[topic.slug]
+          {topics.map((topic, index) => {
+            const details = topicDetails[topic.slug];
+            const chapterCount = topic.content.trim()
+              ? parseLessonOutline(topic.content).chapters.length
+              : null;
+            const count =
+              chapterCount !== null
+                ? `${chapterCount} bab belajar`
+                : details?.count;
 
-            const artwork = accents[index] ?? accents[0]
+            const artwork = accents[index] ?? accents[0];
 
-            const href = topicRoutes[topic.slug] ?? "/learn"
+            const href = topicRoutes[topic.slug] ?? "/learn";
 
             return (
               <Link
@@ -164,7 +185,7 @@ export default function Learn() {
                   </p>
                   <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                     <span className="text-xs font-semibold text-slate-500">
-                      {details?.count}
+                      {count}
                     </span>
                     <span className="inline-flex items-center gap-2 text-sm font-bold text-[#064a91] transition group-hover:gap-3">
                       Lihat materi
@@ -173,10 +194,10 @@ export default function Learn() {
                   </div>
                 </div>
               </Link>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }
