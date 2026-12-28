@@ -66,8 +66,7 @@
   opacity: 0;
   transform: translateY(18px);
 }
-.app-shell.scroll-reveal-ready
-  .scroll-reveal:not(.is-visible):focus-within {
+.app-shell.scroll-reveal-ready .scroll-reveal:not(.is-visible):focus-within {
   opacity: 1;
   transform: none;
 }
@@ -100,7 +99,11 @@
 .site-footer {
   padding: 54px 0 22px;
   background:
-    radial-gradient(700px circle at 72% 0%, rgba(6, 74, 145, 0.3), transparent 62%),
+    radial-gradient(
+      700px circle at 72% 0%,
+      rgba(6, 74, 145, 0.3),
+      transparent 62%
+    ),
     linear-gradient(135deg, #064a91 0%, var(--navy-deep) 58%, #064a91 100%);
   color: #abc0d4;
 }
@@ -1695,7 +1698,9 @@
   font-size: 14px;
   font-weight: 800;
   box-shadow: 0 10px 24px rgba(6, 74, 145, 0.18);
-  transition: transform 0.2s, background 0.2s;
+  transition:
+    transform 0.2s,
+    background 0.2s;
 }
 .calc-add-transaction:hover {
   background: #04396f;
@@ -2015,7 +2020,11 @@
   padding: 18px 16px;
   overflow-y: auto;
   background:
-    radial-gradient(400px circle at 100% 0%, rgba(216, 235, 255, 0.55), transparent 55%),
+    radial-gradient(
+      400px circle at 100% 0%,
+      rgba(216, 235, 255, 0.55),
+      transparent 55%
+    ),
     #f5f8fc;
   scrollbar-color: #b7c8d8 transparent;
   scrollbar-width: thin;
@@ -4051,7 +4060,9 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  font: 14px "Plus Jakarta Sans", sans-serif;
+  font:
+    14px "Plus Jakarta Sans",
+    sans-serif;
 }
 .curriculum-theme-list,
 .curriculum-chapters {
@@ -4138,7 +4149,9 @@
   border-radius: 8px;
   color: var(--blue);
   background: white;
-  font: 700 12px "Plus Jakarta Sans", sans-serif;
+  font:
+    700 12px "Plus Jakarta Sans",
+    sans-serif;
   cursor: pointer;
 }
 .curriculum-theme-actions button.danger,
@@ -4342,7 +4355,9 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--ink);
-  font: 14px "Plus Jakarta Sans", sans-serif;
+  font:
+    14px "Plus Jakarta Sans",
+    sans-serif;
 }
 @media (max-width: 900px) {
   .admin-cards {
@@ -7028,7 +7043,9 @@
   background: white;
   text-decoration: none;
   box-shadow: 0 10px 28px rgba(8, 41, 75, 0.06);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 .documentation-card:hover {
   transform: translateY(-3px);
@@ -7103,7 +7120,9 @@
   border-radius: 10px;
   color: var(--ink);
   background: white;
-  font: 14px/1.65 "Plus Jakarta Sans", sans-serif;
+  font:
+    14px/1.65 "Plus Jakarta Sans",
+    sans-serif;
   resize: vertical;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -7367,7 +7386,9 @@
   border-radius: 9px;
   color: var(--ink);
   background: white;
-  font: 13px "Plus Jakarta Sans", sans-serif;
+  font:
+    13px "Plus Jakarta Sans",
+    sans-serif;
 }
 .curriculum-sidebar-error {
   margin: 0;
@@ -7630,7 +7651,9 @@
   border-radius: 8px;
   color: var(--ink);
   background: white;
-  font: 13px "Plus Jakarta Sans", sans-serif;
+  font:
+    13px "Plus Jakarta Sans",
+    sans-serif;
 }
 .curriculum-chapter-intro {
   display: grid;
@@ -7724,7 +7747,9 @@
   border: 0;
   color: var(--blue);
   background: transparent;
-  font: 700 11px "Plus Jakarta Sans", sans-serif;
+  font:
+    700 11px "Plus Jakarta Sans",
+    sans-serif;
   cursor: pointer;
 }
 .curriculum-text-action.danger {
@@ -7937,6 +7962,39 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.markdown-image-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+.markdown-image-preview-actions .image-upload-control {
+  display: inline-flex;
+}
+.markdown-image-preview-actions .image-upload-control button,
+.markdown-image-delete {
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--blue);
+  background: white;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.markdown-image-preview-actions .image-upload-control button:hover,
+.markdown-image-delete:hover {
+  border-color: var(--blue);
+  background: #eef6ff;
+}
+.markdown-image-delete {
+  color: #b42318;
+}
+.markdown-image-delete:hover {
+  border-color: #f0a7a0;
+  background: #fff3f1;
+}
 .curriculum-theme-nav {
   max-height: clamp(180px, calc(100vh - 310px), 360px);
   overscroll-behavior: contain;
@@ -7984,7 +8042,9 @@
   background: transparent;
   box-shadow: none;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .markdown-toolbar-group > button:hover,
 .markdown-toolbar .image-upload-icon-button:hover {

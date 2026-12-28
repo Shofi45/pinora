@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ImageUploadButton } from "@/components/ImageUploadButton";
 import { Icon } from "@/components/Icon";
-import { getMediaUrl } from "@/lib/media";
+import { deleteContentImage, getMediaUrl } from "@/lib/media";
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => {
@@ -29,7 +29,9 @@ function inlineMarkdownToHtml(value: string) {
     html += escapeHtml(value.slice(lastIndex, index));
     if (match[1] && match[2] !== undefined && match[3]) {
       const source = match[3].trim();
-      if (/^(https?:\/\/|blob:|data:image\/|\/|images\/|materi\/)/i.test(source)) {
+      if (
+        /^(https?:\/\/|blob:|data:image\/|\/|images\/|materi\/)/i.test(source)
+      ) {
         html += `<img src="${escapeHtml(getMediaUrl(source))}" data-markdown-src="${escapeHtml(source)}" alt="${escapeHtml(match[2])}">`;
       } else {
         html += escapeHtml(match[0]);
@@ -107,7 +109,10 @@ function markdownToHtml(markdown: string): string {
       }
       if (lines.every((line) => /^\d+[.)]\s/.test(line))) {
         return `<ol>${lines
-          .map((line) => `<li>${inlineMarkdownToHtml(line.replace(/^\d+[.)]\s/, ""))}</li>`)
+          .map(
+            (line) =>
+              `<li>${inlineMarkdownToHtml(line.replace(/^\d+[.)]\s/, ""))}</li>`,
+          )
           .join("")}</ol>`;
       }
 
@@ -172,7 +177,9 @@ function serializeInline(node: Node): string {
       );
       return items
         .map((item, index) => {
-          const text = serializeInline(item).replace(/\s*\n\s*/g, " ").trim();
+          const text = serializeInline(item)
+            .replace(/\s*\n\s*/g, " ")
+            .trim();
           return node.tagName === "OL" ? `${index + 1}. ${text}` : `- ${text}`;
         })
         .join("\n");
@@ -192,7 +199,11 @@ function serializeBlock(node: Node): string {
   }
   if (!(node instanceof HTMLElement)) return "";
   if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return "";
-  if (node.tagName === "TABLE" || node.tagName === "UL" || node.tagName === "OL") {
+  if (
+    node.tagName === "TABLE" ||
+    node.tagName === "UL" ||
+    node.tagName === "OL"
+  ) {
     return serializeInline(node);
   }
   if (node.tagName === "IMG") return serializeInline(node);
@@ -205,21 +216,31 @@ function serializeBlock(node: Node): string {
   let formatted = content;
   if (node.tagName === "H1" || node.tagName === "H2") {
     formatted = `## ${serializeInlineChildren(node)}`;
-  } else if (node.tagName === "H3" || node.tagName === "H4" || node.tagName === "H5") {
+  } else if (
+    node.tagName === "H3" ||
+    node.tagName === "H4" ||
+    node.tagName === "H5"
+  ) {
     formatted = `### ${serializeInlineChildren(node)}`;
   } else if (node.tagName === "P") {
     formatted = serializeInlineChildren(node).trim();
   }
 
   const alignment = node.style.textAlign;
-  if (alignment === "center" || alignment === "right" || alignment === "justify") {
+  if (
+    alignment === "center" ||
+    alignment === "right" ||
+    alignment === "justify"
+  ) {
     return `:::align-${alignment}\n${formatted}\n:::`;
   }
   return formatted;
 }
 
 function serializeInlineChildren(node: Node) {
-  return Array.from(node.childNodes, (child) => serializeInline(child)).join("");
+  return Array.from(node.childNodes, (child) => serializeInline(child)).join(
+    "",
+  );
 }
 
 function htmlToMarkdown(editor: HTMLElement) {
@@ -248,11 +269,13 @@ export function MarkdownEditor({
   const lastValueRef = useRef<string | null>(null);
   const [hasTableSelection, setHasTableSelection] = useState(false);
   const imagePattern = /!\[([^\]]*)\]\(([^)\r\n]+)\)/g;
-  const images = Array.from(value.matchAll(imagePattern)).map((match, index) => ({
-    id: `${index}-${match[2]}`,
-    alt: match[1] || "",
-    src: match[2],
-  }));
+  const images = Array.from(value.matchAll(imagePattern)).map(
+    (match, index) => ({
+      id: `${index}-${match[2]}`,
+      alt: match[1] || "",
+      src: match[2],
+    }),
+  );
 
   const updateTableSelection = () => {
     const editor = editorRef.current;
@@ -261,16 +284,17 @@ export function MarkdownEditor({
     setHasTableSelection(
       Boolean(
         editor &&
-          element &&
-          editor.contains(element) &&
-          element.closest("td, th"),
+        element &&
+        editor.contains(element) &&
+        element.closest("td, th"),
       ),
     );
   };
 
   useEffect(() => {
     document.addEventListener("selectionchange", updateTableSelection);
-    return () => document.removeEventListener("selectionchange", updateTableSelection);
+    return () =>
+      document.removeEventListener("selectionchange", updateTableSelection);
   }, []);
 
   useEffect(() => {
@@ -434,6 +458,46 @@ export function MarkdownEditor({
     syncEditorValue();
   };
 
+  const replaceImage = async (
+    index: number,
+    oldSource: string,
+    url: string,
+  ) => {
+    const image = editorRef.current?.querySelectorAll("img")[index];
+    if (!image) return;
+    image.setAttribute("src", getMediaUrl(url));
+    image.setAttribute("data-markdown-src", url);
+    syncEditorValue();
+
+    // Perubahan materi tetap berhasil walau file lama gagal dibersihkan.
+    try {
+      await deleteContentImage(oldSource);
+    } catch (reason) {
+      console.error("Gambar lama tidak berhasil dihapus dari Storage.", reason);
+    }
+  };
+
+  const removeImage = async (index: number, source: string) => {
+    const image = editorRef.current?.querySelectorAll("img")[index];
+    if (!image) return;
+    const wrapper = image.parentElement;
+    image.remove();
+    if (
+      wrapper?.tagName === "P" &&
+      !wrapper.textContent?.trim() &&
+      !wrapper.querySelector("img")
+    ) {
+      wrapper.remove();
+    }
+    syncEditorValue();
+
+    try {
+      await deleteContentImage(source);
+    } catch (reason) {
+      console.error("Gambar tidak berhasil dihapus dari Storage.", reason);
+    }
+  };
+
   const preserveSelection = (event: MouseEvent<HTMLDivElement>) => {
     if (!(event.target instanceof Element) || !event.target.closest("button")) {
       return;
@@ -452,59 +516,155 @@ export function MarkdownEditor({
 
   const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
     event.preventDefault();
-    document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+    document.execCommand(
+      "insertText",
+      false,
+      event.clipboardData.getData("text/plain"),
+    );
   };
 
   return (
     <div className="markdown-editor">
       <div className="markdown-toolbar" aria-label="Pemformatan teks">
-        <div className="markdown-toolbar-group" role="group" aria-label="Format karakter">
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("bold")} aria-label="Tebalkan" title="Tebalkan">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Format karakter"
+        >
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("bold")}
+            aria-label="Tebalkan"
+            title="Tebalkan"
+          >
             <Icon name="bold" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("italic")} aria-label="Miring" title="Miring">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("italic")}
+            aria-label="Miring"
+            title="Miring"
+          >
             <Icon name="italic" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("strikeThrough")} aria-label="Coret" title="Coret">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("strikeThrough")}
+            aria-label="Coret"
+            title="Coret"
+          >
             <Icon name="strikethrough" size={18} />
           </button>
         </div>
         <span className="markdown-toolbar-divider" />
-        <div className="markdown-toolbar-group" role="group" aria-label="Gaya paragraf">
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("formatBlock", "h2")} aria-label="Judul bagian" title="Judul bagian">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Gaya paragraf"
+        >
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("formatBlock", "h2")}
+            aria-label="Judul bagian"
+            title="Judul bagian"
+          >
             <Icon name="heading-2" size={19} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("formatBlock", "h3")} aria-label="Subjudul" title="Subjudul">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("formatBlock", "h3")}
+            aria-label="Subjudul"
+            title="Subjudul"
+          >
             <Icon name="heading-3" size={19} />
           </button>
         </div>
         <span className="markdown-toolbar-divider" />
-        <div className="markdown-toolbar-group" role="group" aria-label="Daftar">
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("insertUnorderedList")} aria-label="Daftar berpoin" title="Daftar berpoin">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Daftar"
+        >
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("insertUnorderedList")}
+            aria-label="Daftar berpoin"
+            title="Daftar berpoin"
+          >
             <Icon name="list-bulleted" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("insertOrderedList")} aria-label="Daftar bernomor" title="Daftar bernomor">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("insertOrderedList")}
+            aria-label="Daftar bernomor"
+            title="Daftar bernomor"
+          >
             <Icon name="list-numbered" size={19} />
           </button>
         </div>
         <span className="markdown-toolbar-divider" />
-        <div className="markdown-toolbar-group" role="group" aria-label="Perataan paragraf">
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("justifyLeft")} aria-label="Rata kiri" title="Rata kiri">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Perataan paragraf"
+        >
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("justifyLeft")}
+            aria-label="Rata kiri"
+            title="Rata kiri"
+          >
             <Icon name="align-left" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("justifyCenter")} aria-label="Rata tengah" title="Rata tengah">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("justifyCenter")}
+            aria-label="Rata tengah"
+            title="Rata tengah"
+          >
             <Icon name="align-center" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("justifyRight")} aria-label="Rata kanan" title="Rata kanan">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("justifyRight")}
+            aria-label="Rata kanan"
+            title="Rata kanan"
+          >
             <Icon name="align-right" size={18} />
           </button>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand("justifyFull")} aria-label="Rata kiri kanan" title="Rata kiri kanan">
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand("justifyFull")}
+            aria-label="Rata kiri kanan"
+            title="Rata kiri kanan"
+          >
             <Icon name="align-justify" size={18} />
           </button>
         </div>
         <span className="markdown-toolbar-divider" />
-        <div className="markdown-toolbar-group" role="group" aria-label="Tabel" onMouseDown={preserveSelection}>
-          <button type="button" onClick={insertTable} aria-label="Sisipkan tabel" title="Sisipkan tabel">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Tabel"
+          onMouseDown={preserveSelection}
+        >
+          <button
+            type="button"
+            onClick={insertTable}
+            aria-label="Sisipkan tabel"
+            title="Sisipkan tabel"
+          >
             <Icon name="table" size={18} />
           </button>
           <button
@@ -529,11 +689,25 @@ export function MarkdownEditor({
           </button>
         </div>
         <span className="markdown-toolbar-divider" />
-        <div className="markdown-toolbar-group" role="group" aria-label="Sisipkan konten" onMouseDown={preserveSelection}>
-          <button type="button" onClick={insertLink} aria-label="Sisipkan tautan" title="Sisipkan tautan">
+        <div
+          className="markdown-toolbar-group"
+          role="group"
+          aria-label="Sisipkan konten"
+          onMouseDown={preserveSelection}
+        >
+          <button
+            type="button"
+            onClick={insertLink}
+            aria-label="Sisipkan tautan"
+            title="Sisipkan tautan"
+          >
             <Icon name="link" size={18} />
           </button>
-          <ImageUploadButton onUploaded={addImage} label="Sisipkan gambar" iconOnly />
+          <ImageUploadButton
+            onUploaded={addImage}
+            label="Sisipkan gambar"
+            iconOnly
+          />
         </div>
       </div>
       <div
@@ -551,18 +725,25 @@ export function MarkdownEditor({
         onMouseUp={updateTableSelection}
         onPaste={handlePaste}
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest("a")) event.preventDefault();
+          if ((event.target as HTMLElement).closest("a"))
+            event.preventDefault();
         }}
       />
-      <small>Klik sel tabel, lalu pilih + Baris atau + Kolom untuk menambah bagian tabel.</small>
+      <small>
+        Klik sel tabel, lalu pilih + Baris atau + Kolom untuk menambah bagian
+        tabel.
+      </small>
       {images.length > 0 && (
-        <section className="markdown-image-previews" aria-label="Pratinjau gambar">
+        <section
+          className="markdown-image-previews"
+          aria-label="Pratinjau gambar"
+        >
           <div className="markdown-image-previews-heading">
             <b>Pratinjau gambar</b>
             <span>{images.length}</span>
           </div>
           <div className="markdown-image-previews-grid">
-            {images.map((image) => (
+            {images.map((image, index) => (
               <figure key={image.id}>
                 <img
                   src={getMediaUrl(image.src)}
@@ -571,6 +752,23 @@ export function MarkdownEditor({
                   decoding="async"
                 />
                 <figcaption>{image.alt || "Gambar materi"}</figcaption>
+                <div className="markdown-image-preview-actions">
+                  <ImageUploadButton
+                    onUploaded={(url) => replaceImage(index, image.src, url)}
+                    label="Ganti"
+                  />
+                  <button
+                    type="button"
+                    className="markdown-image-delete"
+                    onClick={() => {
+                      if (window.confirm("Hapus gambar ini dari materi?")) {
+                        void removeImage(index, image.src);
+                      }
+                    }}
+                  >
+                    Hapus
+                  </button>
+                </div>
               </figure>
             ))}
           </div>

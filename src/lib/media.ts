@@ -81,7 +81,9 @@ export async function compressImageForUpload(file: File) {
       }
     }
 
-    throw new Error("Gambar tidak dapat dikompres hingga 1 MB. Pilih gambar yang lebih kecil.");
+    throw new Error(
+      "Gambar tidak dapat dikompres hingga 1 MB. Pilih gambar yang lebih kecil.",
+    );
   } finally {
     bitmap.close();
   }
@@ -108,6 +110,31 @@ export async function uploadContentImage(file: File) {
     file: optimizedFile,
     compressed: optimizedFile !== file,
   };
+}
+
+function getContentImagePath(value: string) {
+  const normalized = value.trim();
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, "");
+  const publicPrefix = supabaseUrl
+    ? `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/`
+    : "";
+
+  if (publicPrefix && normalized.startsWith(publicPrefix)) {
+    return decodeURIComponent(normalized.slice(publicPrefix.length));
+  }
+
+  if (normalized.startsWith("uploads/")) return normalized;
+  return null;
+}
+
+/** Menghapus gambar materi dari Storage. Gambar lokal/eksternal dilewati. */
+export async function deleteContentImage(value: string) {
+  if (!supabase) return;
+  const path = getContentImagePath(value);
+  if (!path) return;
+
+  const { error } = await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+  if (error) throw new Error(`Gagal menghapus gambar. ${error.message}`);
 }
 
 export const CHAT_IMAGE_MAX_SIZE = MAX_IMAGE_SIZE;

@@ -8,7 +8,7 @@ export function ImageUploadButton({
   label = "Unggah gambar",
   iconOnly = false,
 }: {
-  onUploaded: (url: string, file: File) => void;
+  onUploaded: (url: string, file: File) => void | Promise<void>;
   label?: string;
   iconOnly?: boolean;
 }) {
@@ -24,7 +24,7 @@ export function ImageUploadButton({
     setUploading(true);
     try {
       const result = await uploadContentImage(file);
-      onUploaded(result.url, result.file);
+      await onUploaded(result.url, result.file);
       if (result.compressed) {
         setNotice(
           file.type === "image/gif"
@@ -33,7 +33,9 @@ export function ImageUploadButton({
         );
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Gagal mengunggah gambar.");
+      setError(
+        reason instanceof Error ? reason.message : "Gagal mengunggah gambar.",
+      );
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -58,16 +60,14 @@ export function ImageUploadButton({
         className={iconOnly ? "image-upload-icon-button" : ""}
         onClick={() => inputRef.current?.click()}
       >
-        {uploading ? (
-          "..."
-        ) : iconOnly ? (
-          <Icon name="image" size={17} />
-        ) : (
-          label
-        )}
+        {uploading ? "..." : iconOnly ? <Icon name="image" size={17} /> : label}
       </Button>
       {error && <small className="admin-error">{error}</small>}
-      {notice && <small className="image-upload-notice" role="status">{notice}</small>}
+      {notice && (
+        <small className="image-upload-notice" role="status">
+          {notice}
+        </small>
+      )}
     </span>
   );
 }
