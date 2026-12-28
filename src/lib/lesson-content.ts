@@ -1,7 +1,7 @@
-import creditMaterial from "@/data/materials/dokumen-kredit.json"
-import kprMaterial from "@/data/materials/kpr-produk-btn.json"
-import savingMaterial from "@/data/materials/menabung-di-btn.json"
-import { INVESTMENT_CHAPTERS } from "@/lib/material-syllabus"
+import creditMaterial from "@/data/materials/dokumen-kredit.json";
+import kprMaterial from "@/data/materials/kpr-produk-btn.json";
+import savingMaterial from "@/data/materials/menabung-di-btn.json";
+import { INVESTMENT_CHAPTERS } from "@/lib/material-syllabus";
 
 function investmentContent() {
   return INVESTMENT_CHAPTERS.map((chapter) =>
@@ -22,7 +22,7 @@ function investmentContent() {
           .join("\n\n"),
       ),
     ].join("\n\n"),
-  ).join("\n\n")
+  ).join("\n\n");
 }
 
 const BUILT_IN_LESSON_CONTENT: Record<string, string> = {
@@ -33,17 +33,17 @@ const BUILT_IN_LESSON_CONTENT: Record<string, string> = {
   "kpr-produk-btn": kprMaterial.content,
   "menabung-di-btn": savingMaterial.content,
   "tabungan-btn-dan-customer-service": savingMaterial.content,
-}
+};
 
 export function getBuiltInLessonContent(slug: string) {
-  return BUILT_IN_LESSON_CONTENT[slug] ?? null
+  return BUILT_IN_LESSON_CONTENT[slug] ?? null;
 }
 
 export function normalizeLessonContent(slug: string, content: string) {
-  if (slug !== "kpr-di-btn" && slug !== "kpr-produk-btn") return content
+  if (slug !== "kpr-di-btn" && slug !== "kpr-produk-btn") return content;
 
   return content.replace(
     /^## 1\. Beranda \(Hero\)$/m,
     "## 1. Rumah impian itu bukan dongeng",
-  )
+  );
 }

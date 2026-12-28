@@ -29,8 +29,8 @@ export default function LessonDetail() {
   const sourceText = sourceContent[lesson?.slug ?? ""];
   const builtInText = lesson ? getBuiltInLessonContent(lesson.slug) : null;
   const content = (
-    sourceText ||
     lesson?.content.trim() ||
+    sourceText ||
     builtInText ||
     ""
   ).replace(

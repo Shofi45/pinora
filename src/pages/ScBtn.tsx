@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { Icon, type IconName } from "@/components/Icon";
+import { LessonReader } from "@/components/LessonReader";
+import { useLessons } from "@/hooks/useLessons";
 import { useGo } from "@/lib/nav";
 import { getMediaUrl } from "@/lib/media";
 
@@ -214,8 +216,42 @@ function Pager({
 
 export default function ScBtn() {
   const go = useGo();
+  const { lessons, loading } = useLessons();
   const [answers, setAnswers] = useState<Record<number, Choice>>({});
   const [active, setActive] = useState(0);
+
+  const cmsLesson = lessons.find((lesson) => lesson.slug === "sc-btn");
+  const cmsContent = cmsLesson?.content.trim() ?? "";
+  const content = cmsContent;
+
+  if (!loading && content) {
+    const normalizedContent = content.replace(
+      /\]\((\/(?:materi|images)\/[^)]+)\)/g,
+      (_match, path: string) => `](${getMediaUrl(path)})`,
+    );
+
+    return (
+      <section className="section lesson-detail">
+        <div className="container lesson-reader-container">
+          <div className="lesson-detail-head">
+            <div className="lesson-detail-badge">
+              <Icon name={cmsLesson?.icon ?? "building"} size={17} />{" "}
+              {cmsLesson?.tag || "SALES CENTER BTN"}
+            </div>
+            <h1 className="lesson-title">
+              {cmsLesson?.title || "Beli Rumah Lewat Sales Center BTN?"}
+            </h1>
+            {cmsLesson?.summary && (
+              <p className="lesson-lead">{cmsLesson.summary}</p>
+            )}
+          </div>
+          <div className="lesson-detail-body">
+            <LessonReader text={normalizedContent} />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const choose = (i: number) => {
     setActive(i);

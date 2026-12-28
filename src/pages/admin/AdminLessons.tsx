@@ -34,6 +34,48 @@ const slugify = (value: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
+const markdownHeadingCount = (content: string) =>
+  (content.match(/^#{2,3}\s+/gm) ?? []).length;
+
+const markdownImageCount = (content: string) =>
+  (content.match(/!\[[^\]]*\]\([^\)\r\n]+\)/g) ?? []).length;
+
+/**
+ * Beberapa data lama di tabel lessons hanya berisi satu-dua kalimat, sementara
+ * halaman publik memakai materi lengkap dari source lokal. Anggap data seperti
+ * itu sebagai placeholder agar admin dapat mengedit seluruh materi dan gambar.
+ * Konten yang sudah cukup lengkap tetap dipertahankan sebagai konten CMS.
+ */
+const isLegacyShortContent = (
+  databaseContent: string,
+  builtInContent: string,
+) => {
+  const db = databaseContent.trim();
+  const builtIn = builtInContent.trim();
+  if (!builtIn) return false;
+  if (!db) return true;
+
+  const dbHeadings = markdownHeadingCount(db);
+  const builtInHeadings = markdownHeadingCount(builtIn);
+  const dbImages = markdownImageCount(db);
+  const builtInImages = markdownImageCount(builtIn);
+
+  return (
+    (db.length < 4000 && db.length * 2 < builtIn.length) ||
+    (builtInHeadings >= 4 &&
+      dbHeadings < Math.max(2, Math.floor(builtInHeadings / 3))) ||
+    (builtInImages > 0 &&
+      dbImages < builtInImages &&
+      db.length * 3 < builtIn.length * 2)
+  );
+};
+
+const contentForEditor = (lesson: Lesson) => {
+  const builtIn = getBuiltInLessonContent(lesson.slug);
+  if (builtIn && isLegacyShortContent(lesson.content, builtIn)) return builtIn;
+  return lesson.content;
+};
+
 export default function AdminLessons() {
   const { lessons, fromDb, loading, reload } = useLessons();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -54,33 +96,12 @@ export default function AdminLessons() {
   }, [draft, lessons, loading, selectedId]);
 
   const selectedTheme = lessons.find((lesson) => lesson.id === selectedId);
-  const builtInContent =
-    selectedTheme && !selectedTheme.content.trim()
-      ? getBuiltInLessonContent(selectedTheme.slug)
-      : null;
+  const editorContent = selectedTheme ? contentForEditor(selectedTheme) : "";
   const selectedOutline = selectedTheme
     ? parseLessonOutline(
-        normalizeLessonContent(
-          selectedTheme.slug,
-          selectedTheme.content.trim()
-            ? selectedTheme.content
-            : (builtInContent ?? ""),
-        ),
+        normalizeLessonContent(selectedTheme.slug, editorContent),
       )
     : null;
-  const needsLessonContentUpdate =
-    selectedTheme !== undefined &&
-    normalizeLessonContent(selectedTheme.slug, selectedTheme.content) !==
-      selectedTheme.content;
-  const builtInOutline = builtInContent
-    ? parseLessonOutline(builtInContent)
-    : null;
-  const builtInMaterialCount =
-    builtInOutline?.chapters.reduce(
-      (total, chapter) => total + chapter.materials.length,
-      0,
-    ) ?? 0;
-
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => (current ? { ...current, [key]: value } : current));
 
@@ -261,22 +282,12 @@ export default function AdminLessons() {
         )}
         <nav className="curriculum-theme-nav" aria-label="Pilih tema belajar">
           {filteredLessons.map((lesson) => {
-            const outline = parseLessonOutline(lesson.content);
+            const content = contentForEditor(lesson);
+            const outline = parseLessonOutline(content);
             const materialCount = outline.chapters.reduce(
               (total, chapter) => total + chapter.materials.length,
               0,
             );
-            const builtInContent = lesson.content.trim()
-              ? null
-              : getBuiltInLessonContent(lesson.slug);
-            const builtInOutline = builtInContent
-              ? parseLessonOutline(builtInContent)
-              : null;
-            const builtInMaterialCount =
-              builtInOutline?.chapters.reduce(
-                (total, chapter) => total + chapter.materials.length,
-                0,
-              ) ?? 0;
             return (
               <button
                 type="button"
@@ -293,15 +304,8 @@ export default function AdminLessons() {
                   </span>
                 </span>
                 <small>
-                  {builtInOutline
-                    ? `${builtInOutline.chapters.length} bab · ${builtInMaterialCount} materi bawaan`
-                    : `${outline.chapters.length} bab · ${materialCount} materi`}
+                  {`${outline.chapters.length} bab · ${materialCount} materi`}
                 </small>
-                {builtInOutline && (
-                  <small className="curriculum-template-label">
-                    Belum tersalin ke Supabase
-                  </small>
-                )}
               </button>
             );
           })}
@@ -438,7 +442,7 @@ export default function AdminLessons() {
               </label>
             </section>
 
-            {draft.target === "page" && (
+            {(draft.target === "page" || draft.target === "sc-btn") && (
               <section className="curriculum-content-section">
                 <div className="curriculum-section-title">
                   <span className="curriculum-step-number">2</span>
@@ -500,9 +504,7 @@ export default function AdminLessons() {
                       ...selectedTheme,
                       content: normalizeLessonContent(
                         selectedTheme.slug,
-                        selectedTheme.content.trim()
-                          ? selectedTheme.content
-                          : (builtInContent ?? selectedTheme.content),
+                        editorContent,
                       ),
                     })
                   }
@@ -532,33 +534,6 @@ export default function AdminLessons() {
               <div className="curriculum-overview-intro">
                 <b>Pengantar tema</b>
                 <p>{selectedOutline.intro}</p>
-              </div>
-            )}
-
-            {builtInOutline && (
-              <div className="curriculum-template-note">
-                <div>
-                  <b>
-                    Materi bawaan tersedia, tetapi belum tersimpan di Supabase.
-                  </b>
-                  <p>
-                    Ada {builtInOutline.chapters.length} bab dan{" "}
-                    {builtInMaterialCount} materi. Pilih “Kelola tema & bab”,
-                    lalu simpan untuk menyalinnya ke data admin.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {needsLessonContentUpdate && (
-              <div className="curriculum-template-note">
-                <div>
-                  <b>Judul bab sudah diperbarui.</b>
-                  <p>
-                    Tekan “Kelola tema & bab”, lalu “Simpan tema” untuk
-                    menyimpan perubahan ini ke Supabase.
-                  </p>
-                </div>
               </div>
             )}
 

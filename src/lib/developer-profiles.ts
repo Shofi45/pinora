@@ -88,13 +88,13 @@ export const DEVELOPER_PROFILES: DeveloperProfile[] = [
     slug: "nadia-zalfa-rahmatul-ulla",
     full_name: "Nadia Zalfa Rahmatul Ulla",
     title: "Mahasiswa Pendidikan Akuntansi",
-    internship_unit: "Signing Officer (SO)",
+    internship_unit: "Consumer Signing",
     bio: "Tertarik pada akuntansi, perbankan, dan edukasi keuangan. Menyusun materi akad kredit untuk membantu calon debitur memahami proses akad sebelum menandatangani perjanjian.",
     purpose:
       "Menjelaskan proses akad kredit dengan bahasa sederhana, termasuk persiapan, dokumen yang ditandatangani, serta hak dan kewajiban debitur.",
     focus_areas: [
       "Proses akad kredit",
-      "Peran Signing Officer",
+      "Peran Consumer Signing",
       "Hak dan kewajiban debitur",
     ],
     quote: "Understand Before You Sign.",

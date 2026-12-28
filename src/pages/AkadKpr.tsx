@@ -13,7 +13,7 @@ const SECTIONS = [
   },
   {
     no: "03",
-    title: "Mengenal Signing Officer",
+    title: "Mengenal Consumer Signing",
   },
   { no: "04", title: "Alur dari SP3K sampai dana cair" },
   {
@@ -31,7 +31,7 @@ const SECTIONS = [
   },
 ];
 
-const SO_TASKS = [
+const CONSUMER_SIGNING_TASKS = [
   [
     "Memeriksa kelengkapan dokumen.",
     "Mengumpulkan dan mengecek kelengkapan dokumen fisik setelah keputusan kredit keluar.",
@@ -68,7 +68,7 @@ const WHO = [
   {
     image: "akad-04-petugas.png",
     alt: "Petugas bank di meja kerja",
-    title: "Petugas bank (Signing Officer)",
+    title: "Petugas bank (Consumer Signing)",
     text: "Petugas yang melaksanakan akad kredit, menjelaskan isinya, dan memastikan dokumenmu lengkap.",
   },
   {
@@ -104,7 +104,7 @@ const STEPS: { title: string; text: string; image?: string; alt?: string }[] = [
   },
   {
     title: "Pemeriksaan dokumen",
-    text: "Signing Officer memeriksa kelengkapan dokumen sesuai daftar periksa. Jika ada yang kurang, kamu diminta melengkapinya lewat petugas bank.",
+    text: "Consumer Signing memeriksa kelengkapan dokumen sesuai daftar periksa. Jika ada yang kurang, kamu diminta melengkapinya lewat petugas bank.",
     image: "akad-09-periksa.png",
     alt: "Pemeriksaan kelengkapan dokumen",
   },
@@ -192,7 +192,7 @@ const SIGN = [
   ],
   [
     "Penjelasan akad.",
-    "Signing Officer menjelaskan isi akad, termasuk hak dan kewajibanmu.",
+  "Consumer Signing menjelaskan isi akad, termasuk hak dan kewajibanmu.",
   ],
   [
     "Penandatanganan.",
@@ -255,7 +255,7 @@ const QUESTIONS = [
 const REMEMBER = [
   "Pastikan identitas dan datamu benar.",
   "Pahami isi perjanjian sebelum menandatangani.",
-  "Jangan ragu bertanya kepada Signing Officer.",
+  "Jangan ragu bertanya kepada Consumer Signing.",
 ];
 
 /** Daftar centang yang tersimpan di browser pengunjung. */
@@ -397,7 +397,7 @@ export default function AkadKpr() {
         <div className="sc-hero akad-hero">
           <div className="sc-copy">
             <div className="section-kicker light">
-              KPR DI BTN · SIGNING OFFICER DAN AKAD KREDIT
+              KPR DI BTN · CONSUMER SIGNING DAN AKAD KREDIT
             </div>
             <h2>
               Kredit saya sudah disetujui, lalu apa yang terjadi saat akad?
@@ -406,7 +406,7 @@ export default function AkadKpr() {
               Setelah pengajuan kredit disetujui, perjalananmu belum selesai.
               Masih ada satu tahap penting: akad kredit. Di tahap inilah
               kesepakatan antara kamu dan bank dituangkan secara tertulis. Kamu
-              akan didampingi Signing Officer (SO), petugas bank yang memproses
+              akan didampingi Consumer Signing, petugas bank yang memproses
               akad, memeriksa kelengkapan dokumen, dan menyiapkan proses
               pencairan.
             </p>
@@ -472,12 +472,13 @@ export default function AkadKpr() {
                   <div className="split">
                     <div>
                       <div className="section-kicker">
-                        SIAPA SIH SIGNING OFFICER (SO) ITU?
+                        SIAPA SIH CONSUMER SIGNING ITU?
                       </div>
                       <p>
-                        Signing Officer (SO) adalah petugas bank yang
+                        Consumer Signing adalah petugas bank yang
                         mendampingimu di tahap akad kredit sampai persiapan
-                        pencairan. Kamu akan berhubungan dengan SO saat
+                        pencairan. Kamu akan berhubungan dengan Consumer
+                        Signing saat
                         dokumenmu diperiksa, saat akad ditandatangani, dan saat
                         dana akan dicairkan.
                       </p>
@@ -485,15 +486,15 @@ export default function AkadKpr() {
                     <figure className="figure">
                       <img
                         src={img("source-03.jpeg")}
-                        alt="Signing Officer bekerja di meja dengan laptop"
+                        alt="Consumer Signing bekerja di meja dengan laptop"
                         loading="lazy"
                       />
                     </figure>
                   </div>
-                  <h3 className="sub-title">Tanggung jawab Signing Officer</h3>
-                  <NumberList items={SO_TASKS} />
+                  <h3 className="sub-title">Tanggung jawab Consumer Signing</h3>
+                  <NumberList items={CONSUMER_SIGNING_TASKS} />
                   <h3 className="sub-title">
-                    Apa yang bisa kamu tanyakan ke SO
+                    Apa yang bisa kamu tanyakan ke Consumer Signing
                   </h3>
                   <BulletList items={ASK_SO} />
                 </>
@@ -537,7 +538,7 @@ export default function AkadKpr() {
                       </li>
                     ))}
                   </ol>
-                  <p>Pada tahap akad inilah Signing Officer mendampingimu.</p>
+                  <p>Pada tahap akad inilah Consumer Signing mendampingimu.</p>
                 </>
               )}
 
@@ -740,7 +741,7 @@ export default function AkadKpr() {
                 <>
                   <p>
                     Pastikan semua pertanyaanmu sudah terjawab. Beberapa
-                    pertanyaan yang baik untuk diajukan kepada Signing Officer:
+                    pertanyaan yang baik untuk diajukan kepada Consumer Signing:
                   </p>
                   <Checklist
                     storeKey="pertanyaan"
